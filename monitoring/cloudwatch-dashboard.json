@@ -1,0 +1,109 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Request Count & HTTP 5xx Errors",
+        "metrics": [
+          ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", "${alb_arn}",
+           {"stat": "Sum", "period": 60, "label": "Requests/min"}],
+          ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", "${alb_arn}",
+           {"stat": "Sum", "period": 60, "label": "5xx Errors", "color": "#d62728"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "us-east-1",
+        "period": 60
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB — Target Response Time (P99)",
+        "metrics": [
+          ["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", "${alb_arn}",
+           {"stat": "p99", "period": 60, "label": "P99 Latency"}]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EC2 — CPU Utilization",
+        "metrics": [
+          ["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "${asg_name}",
+           {"stat": "Average", "period": 60, "label": "Avg CPU %"}]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "annotations": {
+          "horizontal": [
+            {"value": 70, "label": "Scale-Up Threshold", "color": "#ff7f0e"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EC2 — Memory & Disk (CloudWatch Agent)",
+        "metrics": [
+          ["CWAgent", "mem_used_percent", "AutoScalingGroupName", "${asg_name}",
+           {"stat": "Average", "period": 60, "label": "Memory Used %"}],
+          ["CWAgent", "disk_used_percent", "AutoScalingGroupName", "${asg_name}",
+           {"stat": "Average", "period": 60, "label": "Disk Used %"}]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ASG — Instance Count",
+        "metrics": [
+          ["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "${asg_name}",
+           {"stat": "Average", "period": 60, "label": "In-Service Instances"}]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Application Logs",
+        "query": "SOURCE '/app/devops-challenge-prod' | fields @timestamp, @message | filter @message not like /health/ | sort @timestamp desc | limit 50",
+        "region": "us-east-1",
+        "view": "table"
+      }
+    }
+  ]
+}

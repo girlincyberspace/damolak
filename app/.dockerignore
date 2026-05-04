@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+*.test.js
+jest.config.js
+coverage/
+.env
+.env.*
+README.md
+.DS_Store
+Thumbs.db

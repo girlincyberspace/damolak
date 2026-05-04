@@ -1,0 +1,80 @@
+# Jenkins Configuration as Code (JCasC)
+# Place this at: /var/jenkins_home/casc_configs/jenkins.yaml
+# Set env var: CASC_JENKINS_CONFIG=/var/jenkins_home/casc_configs/jenkins.yaml
+#
+# REQUIRED ENVIRONMENT VARIABLES (set before docker-compose up):
+#   - JENKINS_ADMIN_PASSWORD: Jenkins admin user password
+#   - AWS_ACCOUNT_ID: Your AWS account ID
+#   - AWS_ACCESS_KEY_ID: AWS IAM user access key
+#   - AWS_SECRET_ACCESS_KEY: AWS IAM user secret key
+#
+# Example:
+#   export JENKINS_ADMIN_PASSWORD=mysecurepassword
+#   export AWS_ACCOUNT_ID=123456789012
+#   export AWS_ACCESS_KEY_ID=AKIA...
+#   export AWS_SECRET_ACCESS_KEY=...
+#   docker-compose -f jenkins/docker-compose.jenkins.yml up -d
+
+jenkins:
+  systemMessage: "DevOps Challenge Jenkins — Managed by JCasC"
+  numExecutors: 2
+  scmCheckoutRetryCount: 3
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: AWS_REGION
+            value: "us-east-1"
+          - key: AWS_ACCOUNT_ID
+            value: "${AWS_ACCOUNT_ID}"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - aws:
+              scope: GLOBAL
+              id: "aws-credentials"
+              description: "AWS credentials for ECR and Terraform"
+              accessKey: "${AWS_ACCESS_KEY_ID}"
+              secretKey: "${AWS_SECRET_ACCESS_KEY}"
+
+jobs:
+  - script: >
+      pipelineJob('devops-challenge-pipeline') {
+        description('Main CI/CD pipeline for devops challenge app')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/YOUR_ORG/devops-challenge.git')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers {
+          scm('H/5 * * * *')
+        }
+      }
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+  gitHubPluginConfig:
+    hookUrl: "http://localhost:8080/github-webhook/"
+    # IMPORTANT: Configure GitHub webhook: Settings > Webhooks > Add webhook with this URL

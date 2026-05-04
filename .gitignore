@@ -1,0 +1,30 @@
+# Node
+app/node_modules/
+app/coverage/
+app/npm-debug.log*
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+.terraform.lock.hcl
+terraform/environments/**/terraform.tfvars.local
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Docker
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
